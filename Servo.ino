@@ -1,21 +1,47 @@
 #include <Servo.h>
 
-Servo servo1;
 
+#define TRIG_PIN 7
+#define ECHO_PIN 8
+#define SERVO_PIN 9
+
+Servo myServo;
 
 void setup() {
-  // put your setup code here, to run once:
-    Serial.begin(9600);
-    servo1.attach(7);
+  Serial.begin(9600);
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+  myServo.attach(SERVO_PIN);
+}
+
+long readDistance() {
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+
+  long duration = pulseIn(ECHO_PIN, HIGH);
+  long distanceCm = duration * 0.034 / 2;
+  return distanceCm;
 }
 
 void loop() {
-  // put your main code here, to run repeatedly:
-  int joystickValue = analogRead(A0);
-  Serial.println("Joystick Value:");
-  Serial.print(joystickValue);
-  delay(100);
-  int servoAngle = map(joystickValue, 0,1023,0,180);
-  servo1.write(servoAngle);
-  delay(100);
+  for (int angle = 0; angle <= 180; angle += 2) {
+    myServo.write(angle);
+    delay(50);
+    long distance = readDistance();
+    Serial.print(angle);
+    Serial.print(",");
+    Serial.println(distance);
+  }
+
+  for (int angle = 180; angle >= 0; angle -= 2) {
+    myServo.write(angle);
+    delay(50);
+    long distance = readDistance();
+    Serial.print(angle);
+    Serial.print(",");
+    Serial.println(distance);
+  }
 }
